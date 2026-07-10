@@ -141,7 +141,7 @@ DesktopPluginComponent {
     }
     property string _pluginDir: ""
     property string providerUsageScript: _pluginDir + "/providers/get-provider-usage"
-    property string claudeUsageScript: _pluginDir + "/providers/get-claude-usage"
+    property string claudeUsageScript: _pluginDir + "/providers/get-claude-usage-cached"
     property string copilotUsageScript: _pluginDir + "/providers/get-copilot-usage"
     property string usageHistoryScript: _pluginDir + "/providers/get-usage-history"
     property string notifyAlertScript: _pluginDir + "/providers/send-quota-alert"
@@ -2019,9 +2019,9 @@ DesktopPluginComponent {
                 delegate: RowLayout {
                     width: parent.width
                     spacing: Theme.spacingS
-                    StyledText { text: modelData.modelName; Layout.preferredWidth: parent.width * 0.5; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; elide: Text.ElideRight }
-                    StyledText { text: root.formatTokens(modelData.modelTokens); Layout.preferredWidth: parent.width * 0.25; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily }
-                    StyledText { text: root.formatCost(modelData.modelCost); Layout.fillWidth: true; color: Theme.warning; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; horizontalAlignment: Text.AlignRight }
+                    StyledText { text: modelName || ""; Layout.preferredWidth: parent.width * 0.5; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; elide: Text.ElideRight }
+                    StyledText { text: root.formatTokens(modelTokens || 0); Layout.preferredWidth: parent.width * 0.25; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily }
+                    StyledText { text: root.formatCost(modelCost || 0); Layout.fillWidth: true; color: Theme.warning; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; horizontalAlignment: Text.AlignRight }
                 }
             }
         }
@@ -2036,8 +2036,8 @@ DesktopPluginComponent {
                 delegate: RowLayout {
                     width: parent.width
                     spacing: Theme.spacingS
-                    StyledText { text: root.compactPath(modelData.projectPath); Layout.preferredWidth: parent.width * 0.7; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; elide: Text.ElideRight }
-                    StyledText { text: root.formatTokens(modelData.projectTokens); Layout.fillWidth: true; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; horizontalAlignment: Text.AlignRight }
+                    StyledText { text: root.compactPath(projectPath || ""); Layout.preferredWidth: parent.width * 0.7; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; elide: Text.ElideRight }
+                    StyledText { text: root.formatTokens(projectTokens || 0); Layout.fillWidth: true; color: Theme.surfaceVariantText; font.pixelSize: Theme.fontSizeSmall - 3; font.family: root.monoFontFamily; horizontalAlignment: Text.AlignRight }
                 }
             }
         }

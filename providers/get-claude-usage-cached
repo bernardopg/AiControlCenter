@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/AiControlCenter"
+CACHE_FILE="$CACHE_DIR/claude-usage.env"
+LOCK_FILE="$CACHE_DIR/claude-usage.lock"
+CACHE_TTL="${AIOC_CLAUDE_USAGE_CACHE_TTL:-120}"
+
+is_fresh() {
+    [ -s "$CACHE_FILE" ] || return 1
+    local now modified
+    now=$(date +%s)
+    modified=$(stat -c %Y "$CACHE_FILE" 2>/dev/null || echo 0)
+    [ $((now - modified)) -lt "$CACHE_TTL" ]
+}
+
+mkdir -p -m 700 "$CACHE_DIR"
+
+if is_fresh; then
+    cat "$CACHE_FILE"
+    exit 0
+fi
+
+exec 9>"$LOCK_FILE"
+if ! flock -w 30 9; then
+    if [ -s "$CACHE_FILE" ]; then
+        cat "$CACHE_FILE"
+        exit 0
+    fi
+    echo "Claude usage refresh is already running" >&2
+    exit 75
+fi
+
+if is_fresh; then
+    cat "$CACHE_FILE"
+    exit 0
+fi
+
+umask 077
+tmp_file=$(mktemp "$CACHE_DIR/claude-usage.XXXXXX")
+trap 'rm -f "$tmp_file"' EXIT
+"$SCRIPT_DIR/get-claude-usage" > "$tmp_file"
+mv "$tmp_file" "$CACHE_FILE"
+trap - EXIT
+cat "$CACHE_FILE"
